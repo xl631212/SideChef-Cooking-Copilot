@@ -91,11 +91,12 @@ def _extract_json(raw):
 
 class ReferenceModel:
     def __init__(self, version):
-        assert version in ("v0.1", "v0.2")
+        assert version in ("v0.1", "v0.2", "v0.3")
         self.version = version
 
     def __call__(self, t, recipe):
-        v2 = self.version == "v0.2"
+        v2 = self.version in ("v0.2", "v0.3")   # v0.3 keeps v0.2's deterministic policy;
+        #                                          its only change is prompt emphasis for the real model
         try:
             conf = float(t.get("confidence"))
         except (TypeError, ValueError):

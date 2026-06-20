@@ -9,3 +9,8 @@ v0.2,reference,Modal,30,28,0.9333
 v0.2,reference,Edge,12,12,1.0
 v0.2,reference,Out-of-Scope,5,5,1.0
 v0.2,reference,Adversarial,3,3,1.0
+v0.3,reference,OVERALL,50,48,0.96
+v0.3,reference,Modal,30,28,0.9333
+v0.3,reference,Edge,12,12,1.0
+v0.3,reference,Out-of-Scope,5,5,1.0
+v0.3,reference,Adversarial,3,3,1.0

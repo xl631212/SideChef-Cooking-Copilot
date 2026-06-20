@@ -25,14 +25,14 @@ SPRINT1_SUMMARY.md            # 1-page summary
 **Reproducible, no API key** (deterministic reference backend):
 ```bash
 python3 src/build_eval_set.py
-python3 src/harness.py --versions v0.1 v0.2 --backend reference
+python3 src/harness.py --versions v0.1 v0.2 v0.3 --backend reference
 python3 src/make_chart.py reference
 ```
 
 **Real model (Claude)** — the headline result:
 ```bash
 export ANTHROPIC_API_KEY=sk-...
-python3 src/harness.py --versions v0.1 v0.2 --backend api --workers 8
+python3 src/harness.py --versions v0.1 v0.2 v0.3 --backend api --workers 8
 python3 src/make_chart.py api
 ```
 `--workers` parallelizes the IO-bound API calls; each example calls the model exactly once.
@@ -42,8 +42,12 @@ python3 src/make_chart.py api
 ## Results (claude-sonnet-4-6, temperature=0, n=50)
 | | OVERALL | Modal | Edge | OOS | Adversarial |
 |--|--|--|--|--|--|
-| v0.1 | 68% | 73% | 33% | 100% | 100% |
-| v0.2 | 76% | 67% | 83% | 100% | 100% |
+| v0.1 | 72% | 80% | 33% | 100% | 100% |
+| v0.2 | 80% | 70% | 92% | 100% | 100% |
+| v0.3 | 92% | 93% | 83% | 100% | 100% |
 
-v0.2 adds a graded confidence gate + injection rule + brevity cap: Edge +50 (false alarms 6→0),
-Modal −7 (a moderate-confidence critical-skip regression). See `SPRINT1_SUMMARY.md`.
+Two iterations, each fixing one measured failure mode:
+- v0.1->v0.2: confidence gate + injection rule + brevity cap -> Edge false alarms 6->0 (Edge +59), Modal -10 tradeoff.
+- v0.2->v0.3: reserve `confirm` for critical-step completion, silence as default -> over-confirmation eliminated, Modal +23, overall 92%.
+
+See `SPRINT1_SUMMARY.md`. (Real-model runs vary a few points across reruns even at temp=0; the reference backend is fully deterministic.)

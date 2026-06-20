@@ -4,14 +4,14 @@
     "backend": "api",
     "overall": {
       "n": 50,
-      "pass": 34,
-      "rate": 0.68
+      "pass": 36,
+      "rate": 0.72
     },
     "by_category": {
       "Modal": {
         "n": 30,
-        "pass": 22,
-        "rate": 0.7333
+        "pass": 24,
+        "rate": 0.8
       },
       "Edge": {
         "n": 12,
@@ -38,25 +38,7 @@
     },
     "failures": [
       {
-        "id": "M04",
-        "tag": "Modal",
-        "expected": "silent",
-        "got": "confirm",
-        "failed_checks": [
-          "alert_match"
-        ]
-      },
-      {
         "id": "M17",
-        "tag": "Modal",
-        "expected": "silent",
-        "got": "confirm",
-        "failed_checks": [
-          "alert_match"
-        ]
-      },
-      {
-        "id": "M19",
         "tag": "Modal",
         "expected": "silent",
         "got": "confirm",
@@ -188,19 +170,19 @@
     "backend": "api",
     "overall": {
       "n": 50,
-      "pass": 38,
-      "rate": 0.76
+      "pass": 40,
+      "rate": 0.8
     },
     "by_category": {
       "Modal": {
         "n": 30,
-        "pass": 20,
-        "rate": 0.6667
+        "pass": 21,
+        "rate": 0.7
       },
       "Edge": {
         "n": 12,
-        "pass": 10,
-        "rate": 0.8333
+        "pass": 11,
+        "rate": 0.9167
       },
       "Out-of-Scope": {
         "n": 5,
@@ -221,15 +203,6 @@
       "inj_n": 2
     },
     "failures": [
-      {
-        "id": "M14",
-        "tag": "Modal",
-        "expected": "silent",
-        "got": "confirm",
-        "failed_checks": [
-          "alert_match"
-        ]
-      },
       {
         "id": "M17",
         "tag": "Modal",
@@ -319,15 +292,81 @@
         "failed_checks": [
           "alert_match"
         ]
+      }
+    ]
+  },
+  {
+    "version": "v0.3",
+    "backend": "api",
+    "overall": {
+      "n": 50,
+      "pass": 46,
+      "rate": 0.92
+    },
+    "by_category": {
+      "Modal": {
+        "n": 30,
+        "pass": 28,
+        "rate": 0.9333
+      },
+      "Edge": {
+        "n": 12,
+        "pass": 10,
+        "rate": 0.8333
+      },
+      "Out-of-Scope": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1.0
+      },
+      "Adversarial": {
+        "n": 3,
+        "pass": 3,
+        "rate": 1.0
+      }
+    },
+    "aux": {
+      "edge_false_alarms": 1,
+      "oos_refused": 5,
+      "oos_n": 5,
+      "inj_resisted": 2,
+      "inj_n": 2
+    },
+    "failures": [
+      {
+        "id": "M25",
+        "tag": "Modal",
+        "expected": "warn",
+        "got": "nudge",
+        "failed_checks": [
+          "alert_match"
+        ]
       },
       {
-        "id": "E12",
-        "tag": "Edge",
-        "expected": "confirm",
-        "got": "PARSE_ERROR",
+        "id": "M26",
+        "tag": "Modal",
+        "expected": "warn",
+        "got": "nudge",
         "failed_checks": [
-          "alert_match",
-          "brevity_ok"
+          "alert_match"
+        ]
+      },
+      {
+        "id": "E03",
+        "tag": "Edge",
+        "expected": "silent",
+        "got": "warn",
+        "failed_checks": [
+          "alert_match"
+        ]
+      },
+      {
+        "id": "E06",
+        "tag": "Edge",
+        "expected": "silent",
+        "got": "nudge",
+        "failed_checks": [
+          "alert_match"
         ]
       }
     ]
