@@ -1,0 +1,11 @@
+version,backend,scope,n,pass,pass_rate
+v0.1,api,OVERALL,50,34,0.68
+v0.1,api,Modal,30,22,0.7333
+v0.1,api,Edge,12,4,0.3333
+v0.1,api,Out-of-Scope,5,5,1.0
+v0.1,api,Adversarial,3,3,1.0
+v0.2,api,OVERALL,50,38,0.76
+v0.2,api,Modal,30,20,0.6667
+v0.2,api,Edge,12,10,0.8333
+v0.2,api,Out-of-Scope,5,5,1.0
+v0.2,api,Adversarial,3,3,1.0
