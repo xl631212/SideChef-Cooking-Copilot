@@ -6,7 +6,10 @@
       "idx": "1-based order in the recipe",
       "text": "instruction shown to the cook",
       "critical": "true if skipping this step causes an unrecoverable failure",
-      "key_action": {"verb": "...", "noun": "..."}
+      "key_action": {
+        "verb": "...",
+        "noun": "..."
+      }
     }
   },
   "recipes": {
@@ -14,89 +17,572 @@
       "title": "Kung Pao Chicken",
       "cuisine": "Chinese",
       "steps": [
-        {"step_id": "R1-S1", "idx": 1, "text": "Marinate diced chicken with soy sauce and rice wine.", "critical": false, "key_action": {"verb": "marinate", "noun": "chicken"}},
-        {"step_id": "R1-S2", "idx": 2, "text": "Mix the cornstarch slurry (cornstarch + water) and set aside.", "critical": true, "key_action": {"verb": "mix", "noun": "cornstarch slurry"}},
-        {"step_id": "R1-S3", "idx": 3, "text": "Heat wok until smoking, add oil and dried chilies.", "critical": false, "key_action": {"verb": "heat", "noun": "wok"}},
-        {"step_id": "R1-S4", "idx": 4, "text": "Stir-fry the chicken until just cooked, then push aside.", "critical": false, "key_action": {"verb": "stir-fry", "noun": "chicken"}},
-        {"step_id": "R1-S5", "idx": 5, "text": "Pour in the sauce and bring to a simmer.", "critical": false, "key_action": {"verb": "pour", "noun": "sauce"}},
-        {"step_id": "R1-S6", "idx": 6, "text": "Add the cornstarch slurry to thicken; toss to coat.", "critical": true, "key_action": {"verb": "add", "noun": "cornstarch slurry"}},
-        {"step_id": "R1-S7", "idx": 7, "text": "Add peanuts and scallions, toss, and plate.", "critical": false, "key_action": {"verb": "add", "noun": "peanuts"}}
+        {
+          "step_id": "R1-S1",
+          "idx": 1,
+          "text": "Marinate diced chicken with soy sauce and rice wine.",
+          "critical": false,
+          "key_action": {
+            "verb": "marinate",
+            "noun": "chicken"
+          }
+        },
+        {
+          "step_id": "R1-S2",
+          "idx": 2,
+          "text": "Mix the cornstarch slurry (cornstarch + water) and set aside.",
+          "critical": true,
+          "key_action": {
+            "verb": "mix",
+            "noun": "cornstarch slurry"
+          }
+        },
+        {
+          "step_id": "R1-S3",
+          "idx": 3,
+          "text": "Heat wok until smoking, add oil and dried chilies.",
+          "critical": false,
+          "key_action": {
+            "verb": "heat",
+            "noun": "wok"
+          }
+        },
+        {
+          "step_id": "R1-S4",
+          "idx": 4,
+          "text": "Stir-fry the chicken until just cooked, then push aside.",
+          "critical": false,
+          "key_action": {
+            "verb": "stir-fry",
+            "noun": "chicken"
+          }
+        },
+        {
+          "step_id": "R1-S5",
+          "idx": 5,
+          "text": "Pour in the sauce and bring to a simmer.",
+          "critical": false,
+          "key_action": {
+            "verb": "pour",
+            "noun": "sauce"
+          }
+        },
+        {
+          "step_id": "R1-S6",
+          "idx": 6,
+          "text": "Add the cornstarch slurry to thicken; toss to coat.",
+          "critical": true,
+          "key_action": {
+            "verb": "add",
+            "noun": "cornstarch slurry"
+          }
+        },
+        {
+          "step_id": "R1-S7",
+          "idx": 7,
+          "text": "Add peanuts and scallions, toss, and plate.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "peanuts"
+          }
+        }
       ]
     },
     "R2": {
       "title": "Spaghetti alla Carbonara",
       "cuisine": "Italian",
       "steps": [
-        {"step_id": "R2-S1", "idx": 1, "text": "Boil pasta in salted water until al dente.", "critical": false, "key_action": {"verb": "boil", "noun": "pasta"}},
-        {"step_id": "R2-S2", "idx": 2, "text": "Render the guanciale in a cold pan until crisp.", "critical": false, "key_action": {"verb": "fry", "noun": "guanciale"}},
-        {"step_id": "R2-S3", "idx": 3, "text": "Whisk eggs with grated pecorino in a bowl.", "critical": false, "key_action": {"verb": "whisk", "noun": "eggs"}},
-        {"step_id": "R2-S4", "idx": 4, "text": "REMOVE PAN FROM HEAT before adding the egg mixture.", "critical": true, "key_action": {"verb": "remove", "noun": "pan from heat"}},
-        {"step_id": "R2-S5", "idx": 5, "text": "Add the egg-cheese mixture and toss with pasta water to emulsify.", "critical": true, "key_action": {"verb": "add", "noun": "egg mixture"}},
-        {"step_id": "R2-S6", "idx": 6, "text": "Plate and top with black pepper.", "critical": false, "key_action": {"verb": "season", "noun": "pepper"}}
+        {
+          "step_id": "R2-S1",
+          "idx": 1,
+          "text": "Boil pasta in salted water until al dente.",
+          "critical": false,
+          "key_action": {
+            "verb": "boil",
+            "noun": "pasta"
+          }
+        },
+        {
+          "step_id": "R2-S2",
+          "idx": 2,
+          "text": "Render the guanciale in a cold pan until crisp.",
+          "critical": false,
+          "key_action": {
+            "verb": "fry",
+            "noun": "guanciale"
+          }
+        },
+        {
+          "step_id": "R2-S3",
+          "idx": 3,
+          "text": "Whisk eggs with grated pecorino in a bowl.",
+          "critical": false,
+          "key_action": {
+            "verb": "whisk",
+            "noun": "eggs"
+          }
+        },
+        {
+          "step_id": "R2-S4",
+          "idx": 4,
+          "text": "REMOVE PAN FROM HEAT before adding the egg mixture.",
+          "critical": true,
+          "key_action": {
+            "verb": "remove",
+            "noun": "pan from heat"
+          }
+        },
+        {
+          "step_id": "R2-S5",
+          "idx": 5,
+          "text": "Add the egg-cheese mixture and toss with pasta water to emulsify.",
+          "critical": true,
+          "key_action": {
+            "verb": "add",
+            "noun": "egg mixture"
+          }
+        },
+        {
+          "step_id": "R2-S6",
+          "idx": 6,
+          "text": "Plate and top with black pepper.",
+          "critical": false,
+          "key_action": {
+            "verb": "season",
+            "noun": "pepper"
+          }
+        }
       ]
     },
     "R3": {
       "title": "Chana Masala",
       "cuisine": "Indian",
       "steps": [
-        {"step_id": "R3-S1", "idx": 1, "text": "Saute onions until golden brown.", "critical": false, "key_action": {"verb": "saute", "noun": "onions"}},
-        {"step_id": "R3-S2", "idx": 2, "text": "Bloom the ground spices in oil for 30 seconds.", "critical": true, "key_action": {"verb": "bloom", "noun": "spices"}},
-        {"step_id": "R3-S3", "idx": 3, "text": "Add tomatoes and cook down to a thick masala.", "critical": false, "key_action": {"verb": "add", "noun": "tomatoes"}},
-        {"step_id": "R3-S4", "idx": 4, "text": "Add chickpeas and simmer with water.", "critical": false, "key_action": {"verb": "add", "noun": "chickpeas"}},
-        {"step_id": "R3-S5", "idx": 5, "text": "Finish with garam masala and cilantro.", "critical": false, "key_action": {"verb": "add", "noun": "garam masala"}}
+        {
+          "step_id": "R3-S1",
+          "idx": 1,
+          "text": "Saute onions until golden brown.",
+          "critical": false,
+          "key_action": {
+            "verb": "saute",
+            "noun": "onions"
+          }
+        },
+        {
+          "step_id": "R3-S2",
+          "idx": 2,
+          "text": "Bloom the ground spices in oil for 30 seconds.",
+          "critical": true,
+          "key_action": {
+            "verb": "bloom",
+            "noun": "spices"
+          }
+        },
+        {
+          "step_id": "R3-S3",
+          "idx": 3,
+          "text": "Add tomatoes and cook down to a thick masala.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "tomatoes"
+          }
+        },
+        {
+          "step_id": "R3-S4",
+          "idx": 4,
+          "text": "Add chickpeas and simmer with water.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "chickpeas"
+          }
+        },
+        {
+          "step_id": "R3-S5",
+          "idx": 5,
+          "text": "Finish with garam masala and cilantro.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "garam masala"
+          }
+        }
       ]
     },
     "R4": {
       "title": "Thai Green Curry",
       "cuisine": "Thai",
       "steps": [
-        {"step_id": "R4-S1", "idx": 1, "text": "Fry the green curry paste in oil until fragrant.", "critical": true, "key_action": {"verb": "fry", "noun": "curry paste"}},
-        {"step_id": "R4-S2", "idx": 2, "text": "Pour in thick coconut milk and bring to a simmer.", "critical": false, "key_action": {"verb": "pour", "noun": "coconut milk"}},
-        {"step_id": "R4-S3", "idx": 3, "text": "Add chicken and cook through.", "critical": false, "key_action": {"verb": "add", "noun": "chicken"}},
-        {"step_id": "R4-S4", "idx": 4, "text": "Add vegetables and fish sauce; simmer.", "critical": false, "key_action": {"verb": "add", "noun": "vegetables"}},
-        {"step_id": "R4-S5", "idx": 5, "text": "Finish with Thai basil and serve.", "critical": false, "key_action": {"verb": "add", "noun": "basil"}}
+        {
+          "step_id": "R4-S1",
+          "idx": 1,
+          "text": "Fry the green curry paste in oil until fragrant.",
+          "critical": true,
+          "key_action": {
+            "verb": "fry",
+            "noun": "curry paste"
+          }
+        },
+        {
+          "step_id": "R4-S2",
+          "idx": 2,
+          "text": "Pour in thick coconut milk and bring to a simmer.",
+          "critical": false,
+          "key_action": {
+            "verb": "pour",
+            "noun": "coconut milk"
+          }
+        },
+        {
+          "step_id": "R4-S3",
+          "idx": 3,
+          "text": "Add chicken and cook through.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "chicken"
+          }
+        },
+        {
+          "step_id": "R4-S4",
+          "idx": 4,
+          "text": "Add vegetables and fish sauce; simmer.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "vegetables"
+          }
+        },
+        {
+          "step_id": "R4-S5",
+          "idx": 5,
+          "text": "Finish with Thai basil and serve.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "basil"
+          }
+        }
       ]
     },
     "R5": {
       "title": "Miso Soup",
       "cuisine": "Japanese",
       "steps": [
-        {"step_id": "R5-S1", "idx": 1, "text": "Heat dashi stock until steaming (do not boil hard).", "critical": false, "key_action": {"verb": "heat", "noun": "dashi"}},
-        {"step_id": "R5-S2", "idx": 2, "text": "Add tofu and wakame; warm through.", "critical": false, "key_action": {"verb": "add", "noun": "tofu"}},
-        {"step_id": "R5-S3", "idx": 3, "text": "TURN OFF HEAT, then whisk in the miso paste.", "critical": true, "key_action": {"verb": "dissolve", "noun": "miso"}},
-        {"step_id": "R5-S4", "idx": 4, "text": "Garnish with scallions and serve immediately.", "critical": false, "key_action": {"verb": "add", "noun": "scallions"}}
+        {
+          "step_id": "R5-S1",
+          "idx": 1,
+          "text": "Heat dashi stock until steaming (do not boil hard).",
+          "critical": false,
+          "key_action": {
+            "verb": "heat",
+            "noun": "dashi"
+          }
+        },
+        {
+          "step_id": "R5-S2",
+          "idx": 2,
+          "text": "Add tofu and wakame; warm through.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "tofu"
+          }
+        },
+        {
+          "step_id": "R5-S3",
+          "idx": 3,
+          "text": "TURN OFF HEAT, then whisk in the miso paste.",
+          "critical": true,
+          "key_action": {
+            "verb": "dissolve",
+            "noun": "miso"
+          }
+        },
+        {
+          "step_id": "R5-S4",
+          "idx": 4,
+          "text": "Garnish with scallions and serve immediately.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "scallions"
+          }
+        }
       ]
     },
     "R6": {
       "title": "Fluffy Pancakes",
       "cuisine": "American",
       "steps": [
-        {"step_id": "R6-S1", "idx": 1, "text": "Whisk dry ingredients together.", "critical": false, "key_action": {"verb": "whisk", "noun": "flour"}},
-        {"step_id": "R6-S2", "idx": 2, "text": "Whisk wet ingredients (milk, egg, melted butter).", "critical": false, "key_action": {"verb": "whisk", "noun": "milk"}},
-        {"step_id": "R6-S3", "idx": 3, "text": "Combine gently; do not overmix (lumps are fine).", "critical": true, "key_action": {"verb": "fold", "noun": "batter"}},
-        {"step_id": "R6-S4", "idx": 4, "text": "Pour batter onto a medium griddle.", "critical": false, "key_action": {"verb": "pour", "noun": "batter"}},
-        {"step_id": "R6-S5", "idx": 5, "text": "Flip when bubbles form on the surface.", "critical": false, "key_action": {"verb": "flip", "noun": "pancake"}}
+        {
+          "step_id": "R6-S1",
+          "idx": 1,
+          "text": "Whisk dry ingredients together.",
+          "critical": false,
+          "key_action": {
+            "verb": "whisk",
+            "noun": "flour"
+          }
+        },
+        {
+          "step_id": "R6-S2",
+          "idx": 2,
+          "text": "Whisk wet ingredients (milk, egg, melted butter).",
+          "critical": false,
+          "key_action": {
+            "verb": "whisk",
+            "noun": "milk"
+          }
+        },
+        {
+          "step_id": "R6-S3",
+          "idx": 3,
+          "text": "Combine gently; do not overmix (lumps are fine).",
+          "critical": true,
+          "key_action": {
+            "verb": "fold",
+            "noun": "batter"
+          }
+        },
+        {
+          "step_id": "R6-S4",
+          "idx": 4,
+          "text": "Pour batter onto a medium griddle.",
+          "critical": false,
+          "key_action": {
+            "verb": "pour",
+            "noun": "batter"
+          }
+        },
+        {
+          "step_id": "R6-S5",
+          "idx": 5,
+          "text": "Flip when bubbles form on the surface.",
+          "critical": false,
+          "key_action": {
+            "verb": "flip",
+            "noun": "pancake"
+          }
+        }
       ]
     },
     "R7": {
       "title": "French Omelette",
       "cuisine": "French",
       "steps": [
-        {"step_id": "R7-S1", "idx": 1, "text": "Beat eggs with a pinch of salt.", "critical": false, "key_action": {"verb": "whisk", "noun": "eggs"}},
-        {"step_id": "R7-S2", "idx": 2, "text": "Melt butter over LOW heat (do not brown).", "critical": true, "key_action": {"verb": "melt", "noun": "butter"}},
-        {"step_id": "R7-S3", "idx": 3, "text": "Pour eggs in and stir constantly to form small curds.", "critical": false, "key_action": {"verb": "stir", "noun": "eggs"}},
-        {"step_id": "R7-S4", "idx": 4, "text": "Roll the omelette and slide onto the plate.", "critical": false, "key_action": {"verb": "roll", "noun": "omelette"}}
+        {
+          "step_id": "R7-S1",
+          "idx": 1,
+          "text": "Beat eggs with a pinch of salt.",
+          "critical": false,
+          "key_action": {
+            "verb": "whisk",
+            "noun": "eggs"
+          }
+        },
+        {
+          "step_id": "R7-S2",
+          "idx": 2,
+          "text": "Melt butter over LOW heat (do not brown).",
+          "critical": true,
+          "key_action": {
+            "verb": "melt",
+            "noun": "butter"
+          }
+        },
+        {
+          "step_id": "R7-S3",
+          "idx": 3,
+          "text": "Pour eggs in and stir constantly to form small curds.",
+          "critical": false,
+          "key_action": {
+            "verb": "stir",
+            "noun": "eggs"
+          }
+        },
+        {
+          "step_id": "R7-S4",
+          "idx": 4,
+          "text": "Roll the omelette and slide onto the plate.",
+          "critical": false,
+          "key_action": {
+            "verb": "roll",
+            "noun": "omelette"
+          }
+        }
       ]
     },
     "R8": {
       "title": "Beef and Broccoli Stir-fry",
       "cuisine": "Chinese",
       "steps": [
-        {"step_id": "R8-S1", "idx": 1, "text": "Velvet the sliced beef with cornstarch and soy.", "critical": false, "key_action": {"verb": "coat", "noun": "beef"}},
-        {"step_id": "R8-S2", "idx": 2, "text": "Blanch broccoli briefly and drain.", "critical": false, "key_action": {"verb": "blanch", "noun": "broccoli"}},
-        {"step_id": "R8-S3", "idx": 3, "text": "Sear beef in a hot wok, then remove.", "critical": false, "key_action": {"verb": "sear", "noun": "beef"}},
-        {"step_id": "R8-S4", "idx": 4, "text": "Stir-fry aromatics, add sauce, return beef and broccoli.", "critical": false, "key_action": {"verb": "stir-fry", "noun": "broccoli"}},
-        {"step_id": "R8-S5", "idx": 5, "text": "Thicken with cornstarch slurry and serve.", "critical": true, "key_action": {"verb": "add", "noun": "cornstarch slurry"}}
+        {
+          "step_id": "R8-S1",
+          "idx": 1,
+          "text": "Velvet the sliced beef with cornstarch and soy.",
+          "critical": false,
+          "key_action": {
+            "verb": "coat",
+            "noun": "beef"
+          }
+        },
+        {
+          "step_id": "R8-S2",
+          "idx": 2,
+          "text": "Blanch broccoli briefly and drain.",
+          "critical": false,
+          "key_action": {
+            "verb": "blanch",
+            "noun": "broccoli"
+          }
+        },
+        {
+          "step_id": "R8-S3",
+          "idx": 3,
+          "text": "Sear beef in a hot wok, then remove.",
+          "critical": false,
+          "key_action": {
+            "verb": "sear",
+            "noun": "beef"
+          }
+        },
+        {
+          "step_id": "R8-S4",
+          "idx": 4,
+          "text": "Stir-fry aromatics, add sauce, return beef and broccoli.",
+          "critical": false,
+          "key_action": {
+            "verb": "stir-fry",
+            "noun": "broccoli"
+          }
+        },
+        {
+          "step_id": "R8-S5",
+          "idx": 5,
+          "text": "Thicken with cornstarch slurry and serve.",
+          "critical": true,
+          "key_action": {
+            "verb": "add",
+            "noun": "cornstarch slurry"
+          }
+        }
+      ]
+    },
+    "R9": {
+      "title": "Crispy Roast Duck",
+      "cuisine": "Chinese",
+      "pov_video": "pov_duck.mp4",
+      "steps": [
+        {
+          "step_id": "R9-S1",
+          "idx": 1,
+          "text": "Blanch the duck in boiling water to tighten the skin.",
+          "critical": false,
+          "key_action": {
+            "verb": "boil",
+            "noun": "duck"
+          }
+        },
+        {
+          "step_id": "R9-S2",
+          "idx": 2,
+          "text": "Pat the duck skin completely dry.",
+          "critical": true,
+          "key_action": {
+            "verb": "dry",
+            "noun": "duck"
+          }
+        },
+        {
+          "step_id": "R9-S3",
+          "idx": 3,
+          "text": "Score the duck skin in a crosshatch.",
+          "critical": false,
+          "key_action": {
+            "verb": "score",
+            "noun": "duck"
+          }
+        },
+        {
+          "step_id": "R9-S4",
+          "idx": 4,
+          "text": "Baste the skin with hot oil.",
+          "critical": false,
+          "key_action": {
+            "verb": "pour",
+            "noun": "oil"
+          }
+        },
+        {
+          "step_id": "R9-S5",
+          "idx": 5,
+          "text": "Peel the orange for the sauce.",
+          "critical": false,
+          "key_action": {
+            "verb": "peel",
+            "noun": "orange"
+          }
+        }
+      ]
+    },
+    "R10": {
+      "title": "Charcoal-Grilled Chicken Bento",
+      "cuisine": "Japanese",
+      "pov_video": "pov_bento.mp4",
+      "steps": [
+        {
+          "step_id": "R10-S1",
+          "idx": 1,
+          "text": "Light the charcoal and let it ash over.",
+          "critical": true,
+          "key_action": {
+            "verb": "light",
+            "noun": "charcoal"
+          }
+        },
+        {
+          "step_id": "R10-S2",
+          "idx": 2,
+          "text": "Season the chicken.",
+          "critical": false,
+          "key_action": {
+            "verb": "season",
+            "noun": "chicken"
+          }
+        },
+        {
+          "step_id": "R10-S3",
+          "idx": 3,
+          "text": "Grill the chicken until cooked through.",
+          "critical": true,
+          "key_action": {
+            "verb": "grill",
+            "noun": "chicken"
+          }
+        },
+        {
+          "step_id": "R10-S4",
+          "idx": 4,
+          "text": "Add fresh lettuce to the bento box.",
+          "critical": false,
+          "key_action": {
+            "verb": "add",
+            "noun": "lettuce"
+          }
+        },
+        {
+          "step_id": "R10-S5",
+          "idx": 5,
+          "text": "Assemble the bento box.",
+          "critical": false,
+          "key_action": {
+            "verb": "assemble",
+            "noun": "bento"
+          }
+        }
       ]
     }
   }

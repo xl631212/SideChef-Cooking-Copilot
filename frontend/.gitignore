@@ -1,0 +1,3 @@
+node_modules/
+.vite/
+# dist/ is committed on purpose so the backend can single-serve the app without Node.
