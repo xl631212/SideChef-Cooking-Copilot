@@ -2,10 +2,10 @@
 server.py -- FastAPI backend for the SideChef Cooking Copilot.
 
 Pipeline per request:
-    POV video (from the library)
-      -> V-JEPA stand-in (VLM or mock)  ..... (verb, noun, confidence) triples per time-window
-      -> progress tracker              ..... where the recipe expects the cook to be (current_step_idx)
-      -> LLM alert layer (OpenRouter)  ..... one-sentence spoken guidance (warn/nudge/confirm/silent/refuse)
+    kitchen video (from the library)
+      -> perception layer (VLM)       ..... (verb, noun, confidence) triples per time-window
+      -> progress tracker             ..... where the recipe expects the cook to be (current_step_idx)
+      -> guidance layer (LLM)         ..... one-sentence spoken cue (warn/nudge/confirm/silent/refuse)
 
 Run:  uvicorn server:app --reload --port 8000   (from the backend/ directory)
 """
@@ -22,7 +22,7 @@ from pydantic import BaseModel
 
 import openrouter
 import frames
-from vjepa_client import get_vjepa_client, VlmVJepa
+from vjepa_client import VlmPerception
 from alert_llm import get_alert_model
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -104,14 +104,12 @@ def pov(recipe_id: str):
     if not r or not r.get("pov_video"):
         raise HTTPException(404, "no video for that recipe")
     path = os.path.join(VIDEO_DIR, r["pov_video"])
-    return VlmVJepa().classify_pov(path)
+    return VlmPerception().classify_pov(path)
 
 
 # ------------------------------------------------------------------ analyze endpoint
 class AnalyzeReq(BaseModel):
     recipe_id: str
-    source: str = "auto"          # 'vlm' | 'mock' | 'auto'
-    scenario: str = "on_track"    # mock only
     alert_backend: str = "openrouter"  # 'openrouter' | 'reference'
     version: str = "v0.3"
     n_segments: int = 6
@@ -119,19 +117,63 @@ class AnalyzeReq(BaseModel):
     t_end: Optional[float] = None
 
 
+# A prediction below this is a guess, not evidence -- it must not rewrite the cook's progress.
+TRACK_MIN_CONF = 0.50
+
+
 def _track_current_step(recipe, segments):
-    """Assign each segment the step the recipe EXPECTS the cook on, advancing as actions complete.
-    Returns list of (current_step_idx, matched_step_id_or_None)."""
-    steps = recipe["steps"]
-    n = len(steps)
-    cur = 1
+    """Assign each segment the step the recipe EXPECTS the cook on.
+
+    Progress is derived from `done` -- the furthest step actually OBSERVED -- rather than by
+    bumping a pointer on every match. Cooking steps span many segments (grilling takes minutes),
+    so seeing the same step again means the cook is STILL ON IT, not that they fell behind. The
+    old "cur = matched.idx + 1 on every match" rule made every later correct reading look like
+    the cook had gone backwards, which is what drove the false-alarm warns.
+
+    Returns list of (current_step_idx, matched_step_id_or_None).
+    """
+    n = len(recipe["steps"])
+    done = 0          # furthest step index we have credible evidence the cook reached
     out = []
     for seg in segments:
         step = _match_step(recipe, seg["predicted_verb"], seg["predicted_noun"])
-        out.append((cur, step["step_id"] if step else None))
-        if step and step["idx"] >= cur:
-            cur = min(n + 1, step["idx"] + 1)   # cook completed this step; expect the next one
+        expected = min(done + 1, n)
+        if step is None or float(seg["confidence"]) < TRACK_MIN_CONF:
+            # unrecognized or low-confidence: carries no evidence, so progress is unchanged
+            out.append((expected, step["step_id"] if step else None))
+            continue
+        idx = step["idx"]
+        # ahead of where we expect -> they skipped [expected, idx-1]; report from `expected` so the
+        # judge can name the skipped step. Otherwise they are on `idx` (still on it, or back on it).
+        out.append((expected if idx > expected else idx, step["step_id"]))
+        done = max(done, idx)
     return out
+
+
+def _suppress_repeats(segments, alerts):
+    """Speak a cue once, then go quiet until something actually changes.
+
+    Grilling chicken spans many segments, so the judge legitimately returns the same CONFIRM over
+    and over. Saying it every time is nagging, which is the one thing a hands-free copilot must not
+    do. A cue is a repeat when the action, the decision AND the cited step all match the last thing
+    we actually said out loud -- intervening SILENT segments don't reset it, because from the
+    cook's side nothing was said in between.
+
+    Mutates `alerts` in place: a suppressed cue becomes silent, and records what it was via
+    `suppressed_from` so the UI can show why it went quiet.
+    """
+    last_spoken = None
+    for seg, a in zip(segments, alerts):
+        if a.get("alert_type") == "silent":
+            continue
+        key = (a.get("alert_type"), a.get("referenced_step"),
+               seg["predicted_verb"], seg["predicted_noun"])
+        if key == last_spoken:
+            a["suppressed_from"] = a["alert_type"]
+            a["alert_type"] = "silent"
+            a["message"] = ""
+        else:
+            last_spoken = key
 
 
 @app.post("/api/analyze")
@@ -142,21 +184,18 @@ def analyze(req: AnalyzeReq):
     video = recipe.get("pov_video")
     duration = _duration(video) if video else 0.0
 
-    # 1) V-JEPA stand-in -> triples
+    # 1) perception layer -> triples
+    if not video:
+        raise HTTPException(404, "that recipe has no video attached")
+    client = VlmPerception()
     try:
-        client = get_vjepa_client(req.source)
-        video_path = os.path.join(VIDEO_DIR, video) if video else None
-        segments = client.predict(video_path, recipe, duration,
+        segments = client.predict(os.path.join(VIDEO_DIR, video), recipe, duration,
                                   t_start=req.t_start, t_end=req.t_end,
-                                  n_segments=req.n_segments, scenario=req.scenario)
+                                  n_segments=req.n_segments)
     except Exception as e:
-        # graceful fallback to the deterministic mock so the app never dead-ends
-        client = get_vjepa_client("mock")
-        segments = client.predict(video_path, recipe, duration,
-                                  n_segments=req.n_segments, scenario=req.scenario or "on_track")
-        vjepa_backend = f"mock (fallback: {e})"
-    else:
-        vjepa_backend = client.name
+        # surface the real failure -- never substitute fabricated triples for real perception
+        raise HTTPException(502, f"perception layer failed: {e}")
+    vision_backend = client.name
 
     # 2) progress tracker (pure, sequential) -> current_step_idx per segment
     tracked = _track_current_step(recipe, segments)
@@ -181,6 +220,9 @@ def analyze(req: AnalyzeReq):
     with ThreadPoolExecutor(max_workers=min(6, len(segments) or 1)) as ex:
         alerts = list(ex.map(alert_for, range(len(segments))))
 
+    # 4) repeat suppression -- say it once, then stay out of the way
+    _suppress_repeats(segments, alerts)
+
     timeline = []
     for i, seg in enumerate(segments):
         cur, matched = tracked[i]
@@ -198,6 +240,7 @@ def analyze(req: AnalyzeReq):
                 "referenced_step": a.get("referenced_step"),
                 "confidence_band": a.get("confidence_band"),
                 "refusal_reason": a.get("refusal_reason"),
+                "suppressed_from": a.get("suppressed_from"),
             },
         })
 
@@ -205,8 +248,12 @@ def analyze(req: AnalyzeReq):
         "recipe": _recipe_public(req.recipe_id, recipe),
         "video_url": f"/videos/{video}" if video else None,
         "duration": duration,
-        "vjepa_backend": vjepa_backend,
+        "vision_backend": vision_backend,
         "alert_backend": req.alert_backend,
+        # the model ids actually used this run; llm_model is None when the rule-based layer ran
+        "vlm_model": client.model,
+        "llm_model": getattr(alert_model, "model", None),
+        "prompt_version": req.version,
         "timeline": timeline,
     }
 

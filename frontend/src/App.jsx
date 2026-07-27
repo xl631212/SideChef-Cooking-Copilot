@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { getLibrary, analyze } from './api'
+import { getLibrary, getHealth, analyze } from './api'
 
 const ALERT_META = {
   warn:    { label: 'WARN',    icon: '⚠️', cls: 'warn',    say: true },
@@ -10,11 +10,17 @@ const ALERT_META = {
 }
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
+// "google/gemini-2.5-flash" -> "Gemini-2.5-flash" (drop the provider prefix, capitalize)
+const prettyModel = (id) => {
+  if (!id) return id
+  const base = id.includes('/') ? id.split('/').pop() : id
+  return base.charAt(0).toUpperCase() + base.slice(1)
+}
+
 export default function App() {
   const [library, setLibrary] = useState([])
   const [sel, setSel] = useState(null)            // selected library item
-  const [source, setSource] = useState('vlm')     // 'vlm' | 'mock'
-  const [scenario, setScenario] = useState('on_track')
+  const [health, setHealth] = useState(null)      // model ids reported by the backend
   const [alertBackend, setAlertBackend] = useState('openrouter')
   const [nSeg, setNSeg] = useState(6)
   const [speak, setSpeak] = useState(true)
@@ -32,6 +38,7 @@ export default function App() {
       setLibrary(d.library)
       if (d.library.length) setSel(d.library[0])
     }).catch(e => setError(String(e)))
+    getHealth().then(setHealth).catch(() => {})
   }, [])
 
   const timeline = result?.timeline || []
@@ -59,11 +66,11 @@ export default function App() {
     setLoading(true); setError(null); setResult(null); lastSpoken.current = -1
     try {
       const body = {
-        recipe_id: sel.recipe_id, source, scenario,
+        recipe_id: sel.recipe_id,
         alert_backend: alertBackend, n_segments: Number(nSeg),
       }
-      // for the VLM path, analyze a mid-video window (skip intros)
-      if (source === 'vlm' && sel.duration > 90) {
+      // analyze a mid-video window (skip intros)
+      if (sel.duration > 90) {
         body.t_start = Math.round(sel.duration * 0.15)
         body.t_end = Math.round(sel.duration * 0.85)
       }
@@ -88,7 +95,7 @@ export default function App() {
           <span className="logo">🍳</span>
           <div>
             <h1>SideChef Cooking Copilot</h1>
-            <p className="tag">First-person video → V-JEPA action triple → LLM voice guidance</p>
+            <p className="tag">First-person video → VLM action triple → LLM voice guidance</p>
           </div>
         </div>
       </header>
@@ -114,27 +121,17 @@ export default function App() {
 
           <h2 style={{ marginTop: 18 }}>Pipeline</h2>
           <label className="ctl">
-            <span>Action model</span>
-            <select value={source} onChange={e => setSource(e.target.value)}>
-              <option value="vlm">V-JEPA 2</option>
-              <option value="mock">Simulated (scripted)</option>
+            <span>Camera perception</span>
+            {/* single option today -- kept as a select so a second perception model can be added */}
+            <select value="vlm" onChange={() => {}}>
+              <option value="vlm">{prettyModel(health?.vlm_model) || 'loading…'}</option>
             </select>
           </label>
-          {source === 'mock' && (
-            <label className="ctl">
-              <span>Scenario</span>
-              <select value={scenario} onChange={e => setScenario(e.target.value)}>
-                <option value="on_track">Perfect run</option>
-                <option value="skip_critical">Skips a critical step</option>
-                <option value="random">Noisy predictions</option>
-              </select>
-            </label>
-          )}
           <label className="ctl">
-            <span>Alert brain</span>
+            <span>Judge model</span>
             <select value={alertBackend} onChange={e => setAlertBackend(e.target.value)}>
-              <option value="openrouter">LLM (OpenRouter)</option>
-              <option value="reference">Rule-based (instant)</option>
+              <option value="openrouter">{prettyModel(health?.llm_model) || 'LLM'}</option>
+              <option value="reference">Rule-based</option>
             </select>
           </label>
           <label className="ctl">
@@ -169,7 +166,7 @@ export default function App() {
             {active && (
               <div className="overlay">
                 <div className="triple-chip">
-                  <span className="jepa">V-JEPA</span>
+                  <span className="vlm-tag">VLM</span>
                   ({active.triple.verb}, {active.triple.noun})
                   <span className="conf">{Math.round(active.triple.confidence * 100)}%</span>
                 </div>
@@ -182,8 +179,15 @@ export default function App() {
 
           {result && (
             <div className="meta-row">
-              <span>action model: <b>{result.vjepa_backend}</b></span>
-              <span>alert brain: <b>{result.alert_backend}</b></span>
+              <span>
+                perception:
+                {result.vlm_model && <code className="model-id">{prettyModel(result.vlm_model)}</code>}
+              </span>
+              <span>
+                judge:
+                <code className="model-id">{prettyModel(result.llm_model) || 'Rule-based'}</code>
+                {result.prompt_version && <span className="pv">prompt {result.prompt_version}</span>}
+              </span>
               <span>{timeline.length} segments</span>
             </div>
           )}
@@ -205,6 +209,8 @@ export default function App() {
                       </div>
                       <div className="seg-alert">
                         <span className={'pill ' + m.cls}>{m.icon} {m.label}</span>
+                        {s.alert.suppressed_from &&
+                          <span className="repeat">repeat of {s.alert.suppressed_from}</span>}
                         {s.alert.referenced_step && <span className="cite">{s.alert.referenced_step}</span>}
                         {s.alert.message && <span className="seg-msg">{s.alert.message}</span>}
                       </div>

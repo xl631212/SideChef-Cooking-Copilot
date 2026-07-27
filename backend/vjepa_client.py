@@ -1,42 +1,25 @@
 """
-vjepa_client.py -- pluggable stand-in for V-JEPA 2, the copilot's load-bearing video world model.
+vjepa_client.py -- the perception layer: watches the kitchen camera and reads off what the cook
+is doing as a `(verb, noun, confidence)` triple.
 
-V-JEPA 2 watches the kitchen camera and predicts the cook's action as a `(verb, noun, confidence)`
-triple. It is off-the-shelf, GPU-hungry, and cannot run in this build environment, so this module
-exposes one small interface with interchangeable backends:
+    VlmPerception -- extracts real frames from the video and asks a vision-language model (via
+                     OpenRouter) to recognize, per time-window, which of the recipe's candidate
+                     actions is happening -> a real (verb, noun, confidence) triple.
 
-    VlmVJepa  -- DEFAULT when OPENROUTER_API_KEY is set. Extracts real frames from the POV video and
-                 asks a vision-language model (via OpenRouter) to recognize, per time-window, which of
-                 the recipe's candidate actions is happening -> a real (verb, noun, confidence) triple.
-                 A chat VLM standing in for V-JEPA 2: same output contract, no GPU or weights needed.
-    MockVJepa -- deterministic, no network. Synthesizes a plausible triple sequence by walking the
-                 recipe's key-actions. Used for the scenario simulator and as an automatic fallback.
-
-Both return a list of "segments":
+Returns a list of "segments":
     {"t_start": float, "t_end": float, "predicted_verb": str, "predicted_noun": str, "confidence": float}
 
 current_step_idx (where the recipe expects the cook to be) is NOT decided here -- server.py tracks it
-across the timeline so the same triples work regardless of which backend produced them.
+across the timeline, so the perception layer stays stateless and swappable.
 """
-import os
 import json
-import random
 
 import openrouter
 import frames
 
 
-# ------------------------------------------------------------------ interface
-class VJepaClient:
-    name = "base"
-
-    def predict(self, video_path, recipe, duration, t_start=0.0, t_end=None, n_segments=8,
-                scenario="on_track", seed=0):
-        raise NotImplementedError
-
-
-# ------------------------------------------------------------------ VLM backend (real frames)
-class VlmVJepa(VJepaClient):
+# ------------------------------------------------------------------ VLM perception (real frames)
+class VlmPerception:
     """Uses a vision-language model as the action recognizer. Genuinely looks at video frames."""
 
     name = "vlm"
@@ -44,8 +27,7 @@ class VlmVJepa(VJepaClient):
     def __init__(self, model=None):
         self.model = model or openrouter.VLM_MODEL
 
-    def predict(self, video_path, recipe, duration, t_start=0.0, t_end=None, n_segments=8,
-                scenario="on_track", seed=0):
+    def predict(self, video_path, recipe, duration, t_start=0.0, t_end=None, n_segments=8):
         candidates = [f'{s["key_action"]["verb"]} {s["key_action"]["noun"]}' for s in recipe["steps"]]
         fr = frames.sample_frames(video_path, n=n_segments, t_start=t_start, t_end=t_end)
         if not fr:
@@ -117,72 +99,3 @@ class VlmVJepa(VJepaClient):
             return json.loads(s)
         except json.JSONDecodeError:
             return {"first_person": None, "cooking": None, "reason": raw[:60]}
-
-
-# ------------------------------------------------------------------ mock backend (no network)
-class MockVJepa(VJepaClient):
-    """Deterministic GPU-free stand-in. Synthesizes a triple sequence from the recipe's key-actions.
-
-    scenario:
-        on_track      -- performs each step in order (mostly silent / confirm alerts)
-        skip_critical -- omits the first critical step (server's tracker then fires the WARN)
-        random        -- occasional low-confidence / mismatched predictions
-    """
-
-    name = "mock"
-
-    def predict(self, video_path, recipe, duration, t_start=0.0, t_end=None, n_segments=8,
-                scenario="skip_critical", seed=0):
-        rng = random.Random(seed)
-        steps = recipe["steps"]
-        duration = float(duration) if duration else float(len(steps) * 6)
-
-        if scenario == "skip_critical":
-            seq = self._skip_critical(steps, rng)
-        elif scenario == "random":
-            seq = self._random(steps, rng)
-        else:
-            seq = self._on_track(steps, rng)
-
-        seg_len = duration / len(seq)
-        return [{
-            "t_start": round(i * seg_len, 2),
-            "t_end": round((i + 1) * seg_len, 2),
-            "predicted_verb": v,
-            "predicted_noun": nn,
-            "confidence": round(c, 2),
-        } for i, (v, nn, c) in enumerate(seq)]
-
-    def _on_track(self, steps, rng):
-        return [(s["key_action"]["verb"], s["key_action"]["noun"], rng.uniform(0.80, 0.93)) for s in steps]
-
-    def _skip_critical(self, steps, rng):
-        crit = next((s for s in steps if s["critical"] and s["idx"] < len(steps)), None)
-        c = crit["idx"] if crit else None
-        seq = []
-        for s in steps:
-            if c is not None and s["idx"] == c:
-                continue  # cook skips the critical step
-            ka = s["key_action"]
-            seq.append((ka["verb"], ka["noun"], rng.uniform(0.80, 0.90)))
-        return seq
-
-    def _random(self, steps, rng):
-        seq = []
-        for s in steps:
-            ka = s["key_action"]
-            if rng.random() < 0.25:
-                seq.append((ka["verb"], "something", rng.uniform(0.20, 0.45)))
-            else:
-                seq.append((ka["verb"], ka["noun"], rng.uniform(0.55, 0.9)))
-        return seq
-
-
-# ------------------------------------------------------------------ factory
-def get_vjepa_client(source="auto"):
-    """source: 'vlm' | 'mock' | 'auto' (vlm if OPENROUTER_API_KEY present, else mock)."""
-    if source == "mock":
-        return MockVJepa()
-    if source == "vlm":
-        return VlmVJepa()
-    return VlmVJepa() if os.environ.get("OPENROUTER_API_KEY", "").strip() else MockVJepa()
