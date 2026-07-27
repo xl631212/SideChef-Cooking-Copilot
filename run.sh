@@ -21,7 +21,7 @@ fi
 
 if [ ! -f backend/.env ]; then
   echo "!! backend/.env not found. Create it from backend/.env.example and add your OPENROUTER_API_KEY."
-  echo "   (The app still runs with the 'Simulated' action model, but V-JEPA 2 / LLM need the key.)"
+  echo "   Both the perception and guidance layers call OpenRouter, so the key is required."
 fi
 
 echo "==> Starting server on http://localhost:8000  (Ctrl-C to stop)"

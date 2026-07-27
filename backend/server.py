@@ -22,7 +22,7 @@ from pydantic import BaseModel
 
 import openrouter
 import frames
-from vjepa_client import VlmPerception
+from vision_client import VlmPerception
 from alert_llm import get_alert_model
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

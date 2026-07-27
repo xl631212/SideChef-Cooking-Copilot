@@ -1,5 +1,5 @@
 """
-vjepa_client.py -- the perception layer: watches the kitchen camera and reads off what the cook
+vision_client.py -- the perception layer: watches the kitchen camera and reads off what the cook
 is doing as a `(verb, noun, confidence)` triple.
 
     VlmPerception -- extracts real frames from the video and asks a vision-language model (via
